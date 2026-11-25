@@ -65,24 +65,34 @@ class HomeViewModel(
         viewModelScope.launch {
             _loading.value = true
             _statusMessage.value = null
-            repository.fetchDashboardSummary()
-                .onSuccess { _summary.value = it }
-                .onFailure { _statusMessage.value = it.localizedMessage }
-            _loading.value = false
+            try {
+                repository.fetchDashboardSummary()
+                    .onSuccess { _summary.value = it }
+                    .onFailure { _statusMessage.value = it.localizedMessage }
+            } catch (t: Throwable) {
+                _statusMessage.value = t.localizedMessage ?: "Errore imprevisto"
+            } finally {
+                _loading.value = false
+            }
         }
     }
 
     fun syncOfflineQueue() {
         viewModelScope.launch {
             _syncingQueue.value = true
-            val synced = repository.syncPendingQueue()
-            _statusMessage.value = if (synced > 0) {
-                "Sincronizzati $synced movimenti su Google Sheets."
-            } else {
-                "Nessun movimento sincronizzato. Verifica la connessione."
+            try {
+                val synced = repository.syncPendingQueue()
+                _statusMessage.value = if (synced > 0) {
+                    "Sincronizzati $synced movimenti su Google Sheets."
+                } else {
+                    "Nessun movimento sincronizzato. Verifica la connessione."
+                }
+                if (synced > 0) refresh()
+            } catch (t: Throwable) {
+                _statusMessage.value = t.localizedMessage ?: "Errore sincronizzazione"
+            } finally {
+                _syncingQueue.value = false
             }
-            _syncingQueue.value = false
-            if (synced > 0) refresh()
         }
     }
 }

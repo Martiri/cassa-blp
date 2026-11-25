@@ -32,30 +32,39 @@ class GoogleAuthManager(
             .build()
 
         return suspendCancellableCoroutine { cont ->
-            Identity.getAuthorizationClient(context)
-                .authorize(request)
-                .addOnSuccessListener { result ->
-                    if (result.hasResolution()) {
-                        val pi = result.pendingIntent
-                        if (pi != null) {
-                            cont.resume(AuthTokenResult.NeedsConsent(pi))
+            try {
+                Identity.getAuthorizationClient(context)
+                    .authorize(request)
+                    .addOnSuccessListener { result ->
+                        if (!cont.isActive) return@addOnSuccessListener
+                        if (result.hasResolution()) {
+                            val pi = result.pendingIntent
+                            if (pi != null) {
+                                cont.resume(AuthTokenResult.NeedsConsent(pi))
+                            } else {
+                                cont.resume(AuthTokenResult.Error("Consenso Google richiesto ma PendingIntent nullo."))
+                            }
                         } else {
-                            cont.resume(AuthTokenResult.Error("Consenso Google richiesto ma PendingIntent nullo."))
-                        }
-                    } else {
-                        val token = result.accessToken
-                        if (!token.isNullOrBlank()) {
-                            cachedToken = token
-                            securePrefsStore.isGoogleConnected = true
-                            cont.resume(AuthTokenResult.Token(token))
-                        } else {
-                            cont.resume(AuthTokenResult.Error("Token Google non disponibile."))
+                            val token = result.accessToken
+                            if (!token.isNullOrBlank()) {
+                                cachedToken = token
+                                securePrefsStore.isGoogleConnected = true
+                                cont.resume(AuthTokenResult.Token(token))
+                            } else {
+                                cont.resume(AuthTokenResult.Error("Token Google non disponibile."))
+                            }
                         }
                     }
+                    .addOnFailureListener { e ->
+                        if (cont.isActive) {
+                            cont.resume(AuthTokenResult.Error(e.localizedMessage ?: "Errore autenticazione Google"))
+                        }
+                    }
+            } catch (t: Throwable) {
+                if (cont.isActive) {
+                    cont.resume(AuthTokenResult.Error(t.localizedMessage ?: "Google Play Services non disponibile"))
                 }
-                .addOnFailureListener { e ->
-                    cont.resume(AuthTokenResult.Error(e.localizedMessage ?: "Errore autenticazione Google"))
-                }
+            }
         }
     }
 

@@ -61,7 +61,9 @@ import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
+import dev.chrisbanes.haze.HazeDefaults
 import dev.chrisbanes.haze.HazeState
+import dev.chrisbanes.haze.HazeTint
 import dev.chrisbanes.haze.hazeEffect
 import dev.chrisbanes.haze.hazeSource
 import it.agesci.cassablp.domain.Destination
@@ -80,6 +82,13 @@ fun NewMovementScreen(
     val context = LocalContext.current
     val haptic = LocalHapticFeedback.current
     val hazeState = remember { HazeState() }
+    val glassStyle = remember {
+        HazeDefaults.style(
+            backgroundColor = CassaPalette.BgBase,
+            tint = HazeTint(CassaPalette.BgGlass),
+            blurRadius = 18.dp
+        )
+    }
 
     val takePictureLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.TakePicture()
@@ -112,7 +121,7 @@ fun NewMovementScreen(
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .hazeEffect(state = hazeState)
+                    .hazeEffect(state = hazeState, style = glassStyle)
                     .background(CassaPalette.BgGlass)
                     .statusBarsPadding()
             ) {

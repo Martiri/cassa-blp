@@ -53,7 +53,9 @@ import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import dev.chrisbanes.haze.HazeDefaults
 import dev.chrisbanes.haze.HazeState
+import dev.chrisbanes.haze.HazeTint
 import dev.chrisbanes.haze.hazeEffect
 import dev.chrisbanes.haze.hazeSource
 import it.agesci.cassablp.ui.theme.CassaPalette
@@ -67,6 +69,13 @@ fun HomeScreen(
     onSyncQueue: () -> Unit
 ) {
     val hazeState = remember { HazeState() }
+    val glassStyle = remember {
+        HazeDefaults.style(
+            backgroundColor = CassaPalette.BgBase,
+            tint = HazeTint(CassaPalette.BgGlass),
+            blurRadius = 18.dp
+        )
+    }
     val haptic = LocalHapticFeedback.current
 
     Scaffold(
@@ -75,7 +84,7 @@ fun HomeScreen(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .hazeEffect(state = hazeState)
+                    .hazeEffect(state = hazeState, style = glassStyle)
                     .background(CassaPalette.BgGlass)
                     .statusBarsPadding()
                     .padding(horizontal = 20.dp, vertical = 14.dp),
@@ -119,7 +128,7 @@ fun HomeScreen(
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .hazeEffect(state = hazeState)
+                    .hazeEffect(state = hazeState, style = glassStyle)
                     .background(CassaPalette.BgGlass)
                     .navigationBarsPadding()
                     .padding(horizontal = 20.dp, vertical = 16.dp)
