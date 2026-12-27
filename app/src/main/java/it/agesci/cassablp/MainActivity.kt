@@ -1,5 +1,7 @@
 package it.agesci.cassablp
 
+import android.content.Intent
+import android.net.Uri
 import android.os.Bundle
 import android.view.WindowManager
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -36,6 +38,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import it.agesci.cassablp.data.auth.AuthTokenResult
+import it.agesci.cassablp.ui.components.UpdateAvailableSheet
 import it.agesci.cassablp.ui.home.HomeScreen
 import it.agesci.cassablp.ui.home.HomeViewModel
 import it.agesci.cassablp.ui.movement.NewMovementScreen
@@ -112,6 +115,7 @@ class MainActivity : FragmentActivity() {
                             securePrefsStore = appContainer.securePrefsStore
                         )
                     }
+                    val availableUpdate by homeViewModel.availableUpdate.collectAsStateWithLifecycle()
                     val scope = rememberCoroutineScope()
                     val consentLauncher = rememberLauncherForActivityResult(
                         contract = ActivityResultContracts.StartIntentSenderForResult()
@@ -171,6 +175,19 @@ class MainActivity : FragmentActivity() {
                                 onBack = { navController.popBackStack() }
                             )
                         }
+                    }
+
+                    availableUpdate?.let { update ->
+                        UpdateAvailableSheet(
+                            currentVersion = BuildConfig.VERSION_NAME,
+                            update = update,
+                            onDownload = {
+                                val intent = Intent(Intent.ACTION_VIEW, Uri.parse(update.downloadUrl))
+                                runCatching { startActivity(intent) }
+                                homeViewModel.dismissUpdate()
+                            },
+                            onDismiss = { homeViewModel.dismissUpdate() }
+                        )
                     }
                 }
             }

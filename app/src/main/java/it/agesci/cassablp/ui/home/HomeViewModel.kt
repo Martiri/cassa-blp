@@ -4,6 +4,8 @@ import androidx.compose.runtime.Immutable
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import it.agesci.cassablp.data.sheets.CassaRepository
+import it.agesci.cassablp.data.update.AppUpdateClient
+import it.agesci.cassablp.data.update.AppUpdateInfo
 import it.agesci.cassablp.domain.DashboardSummary
 import it.agesci.cassablp.domain.QueuedMovement
 import it.agesci.cassablp.security.EncryptedOfflineQueue
@@ -11,6 +13,7 @@ import it.agesci.cassablp.security.SecurePrefsStore
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -35,6 +38,8 @@ class HomeViewModel(
     private val _summary = MutableStateFlow(DashboardSummary())
     private val _statusMessage = MutableStateFlow<String?>(null)
     private val _syncingQueue = MutableStateFlow(false)
+    private val _availableUpdate = MutableStateFlow<AppUpdateInfo?>(null)
+    val availableUpdate: StateFlow<AppUpdateInfo?> = _availableUpdate.asStateFlow()
 
     val uiState: StateFlow<HomeUiState> = combine(
         _loading,
@@ -59,6 +64,13 @@ class HomeViewModel(
 
     init {
         refresh()
+        viewModelScope.launch {
+            _availableUpdate.value = AppUpdateClient().checkLatestRelease()
+        }
+    }
+
+    fun dismissUpdate() {
+        _availableUpdate.value = null
     }
 
     fun refresh() {

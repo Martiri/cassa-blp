@@ -10,6 +10,9 @@
 }
 -keep class kotlinx.serialization.json.** { *; }
 -keep class dev.chrisbanes.haze.** { *; }
+-keep class it.agesci.cassablp.data.sync.SyncQueueWorker {
+    public <init>(android.content.Context, androidx.work.WorkerParameters);
+}
 -dontwarn retrofit2.**
 -dontwarn kotlinx.serialization.**
 
